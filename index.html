@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>How Well Do You Actually Know Yourself?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0F0E17;
+    --bg-soft:#17151F;
+    --card:#1C1A28;
+    --line:rgba(245,243,255,0.08);
+    --ink:#F5F3FF;
+    --ink-dim:#A9A4C0;
+    --violet:#7C5CFC;
+    --coral:#FF6B5C;
+    --lime:#C4F042;
+    --cyan:#4FE8E0;
+    --yellow:#FFC857;
+    --a:var(--violet);
+    --b:var(--coral);
+    --c:var(--lime);
+    --d:var(--cyan);
+    --radius:22px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:radial-gradient(circle at 20% 0%, #201A3A 0%, var(--bg) 45%), var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',system-ui,sans-serif;}
+  #app{position:relative;width:100vw;height:100vh;}
+  .screen{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:6vh 6vw;
+    opacity:0;pointer-events:none;
+    transform:translateY(14px) scale(.99);
+    transition:opacity .45s ease, transform .5s ease;
+  }
+  .screen.active{opacity:1;pointer-events:auto;transform:translateY(0) scale(1);}
+  .eyebrow{
+    letter-spacing:.3em;text-transform:uppercase;font-size:clamp(11px,1.1vw,14px);
+    color:var(--ink-dim);font-weight:600;margin-bottom:14px;
+  }
+  .accent-a{color:var(--a)} .accent-b{color:var(--b)} .accent-c{color:var(--c)} .accent-d{color:var(--d)}
+  .glow-violet{text-shadow:0 0 40px rgba(124,92,252,.5)}
+
+  /* ---------- LANDING ---------- */
+  #landing .title{font-size:clamp(34px,6vw,86px);font-weight:700;line-height:1.02;text-align:center;max-width:16ch;}
+  #landing .sub{font-size:clamp(16px,1.8vw,22px);color:var(--ink-dim);margin-top:18px;text-align:center;max-width:52ch;}
+  .role-row{display:flex;gap:22px;margin-top:56px;flex-wrap:wrap;justify-content:center;}
+  .role-card{
+    width:280px;padding:32px 26px;border-radius:var(--radius);
+    background:var(--card);border:1px solid var(--line);
+    cursor:pointer;transition:transform .2s ease, border-color .2s ease, background .2s ease;
+    text-align:left;
+  }
+  .role-card:hover{transform:translateY(-6px);border-color:var(--violet);background:#221E37;}
+  .role-card .tag{font-size:12px;letter-spacing:.2em;color:var(--violet);font-weight:700;text-transform:uppercase;}
+  .role-card h3{font-size:24px;margin:10px 0 8px;}
+  .role-card p{font-size:14px;color:var(--ink-dim);line-height:1.5;margin:0;}
+
+  /* ---------- GENERIC BUTTONS ---------- */
+  .btn{
+    font-family:'Space Grotesk',sans-serif;
+    background:var(--violet);color:#fff;border:none;
+    padding:18px 38px;font-size:18px;font-weight:600;border-radius:100px;
+    cursor:pointer;letter-spacing:.02em;
+    box-shadow:0 8px 30px rgba(124,92,252,.35);
+    transition:transform .15s ease, box-shadow .15s ease, background .15s;
+  }
+  .btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 36px rgba(124,92,252,.5);}
+  .btn:active{transform:translateY(0) scale(.98);}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none;}
+  .btn.ghost:hover{border-color:var(--ink-dim);}
+  .btn.small{padding:10px 18px;font-size:13px;}
+  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+
+  /* ---------- JOIN / LOBBY ---------- */
+  #join .card, #lobbyPlayer .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:40px;max-width:440px;width:100%;text-align:center;}
+  #join input{
+    width:100%;padding:16px;border-radius:14px;background:#100E19;border:1px solid var(--line);
+    color:var(--ink);font-size:17px;margin:18px 0;font-family:'Inter',sans-serif;text-align:center;
+  }
+  .pulse-dot{width:10px;height:10px;border-radius:50%;background:var(--lime);display:inline-block;margin-right:8px;box-shadow:0 0 12px var(--lime);animation:pulse 1.4s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ---------- SCENARIO ---------- */
+  .kicker{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+  .progress-pill{font-size:13px;font-weight:700;letter-spacing:.15em;color:var(--ink-dim);border:1px solid var(--line);padding:6px 14px;border-radius:100px;}
+  #scenarioScreen .scenario-title{font-size:clamp(28px,4.4vw,54px);font-weight:700;text-align:center;margin:8px 0 20px;}
+  .situation-card{
+    max-width:900px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:34px 40px;font-size:clamp(17px,2vw,23px);line-height:1.5;text-align:center;color:var(--ink);
+    margin-bottom:6px;
+  }
+  .timer-wrap{display:flex;flex-direction:column;align-items:center;margin:26px 0 10px;}
+  .timer-ring{position:relative;width:150px;height:150px;}
+  .timer-ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+  .timer-ring circle{fill:none;stroke-width:8;}
+  .timer-ring .track{stroke:var(--line);}
+  .timer-ring .fill{stroke:var(--violet);stroke-linecap:round;transition:stroke-dashoffset .1s linear, stroke .3s;}
+  .timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+  .timer-urgent .fill{stroke:var(--coral);}
+  .timer-urgent .timer-num{color:var(--coral);}
+  .locked-flash{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,5vw,60px);font-weight:700;letter-spacing:.06em;color:var(--coral);}
+
+  .options-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:920px;width:100%;margin-top:22px;}
+  .opt{
+    display:flex;align-items:flex-start;gap:16px;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;
+    cursor:pointer;transition:transform .15s ease, border-color .15s ease, background .15s ease;
+    font-size:16px;line-height:1.4;color:var(--ink);
+  }
+  .opt:hover{transform:translateY(-3px);}
+  .opt .letter{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;
+    width:38px;height:38px;flex:0 0 38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#12111A;
+  }
+  .opt[data-o="A"] .letter{background:var(--a);} .opt[data-o="A"]:hover{border-color:var(--a);}
+  .opt[data-o="B"] .letter{background:var(--b);} .opt[data-o="B"]:hover{border-color:var(--b);}
+  .opt[data-o="C"] .letter{background:var(--c);} .opt[data-o="C"]:hover{border-color:var(--c);}
+  .opt[data-o="D"] .letter{background:var(--d);} .opt[data-o="D"]:hover{border-color:var(--d);}
+  .opt.selected{outline:2px solid var(--ink);}
+  .opt.disabledopt{opacity:.45;cursor:default;pointer-events:none;}
+  .opt.hostview{cursor:default;}
+
+  .locked-in-badge{margin-top:20px;font-size:14px;color:var(--lime);font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
+
+  /* ---------- RESULTS ---------- */
+  .results-wrap{max-width:760px;width:100%;margin-top:10px;}
+  .result-row{display:flex;align-items:center;gap:16px;margin-bottom:16px;}
+  .result-letter{width:34px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;}
+  .result-bar-track{flex:1;height:34px;background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+  .result-bar-fill{height:100%;width:0%;transition:width 1s cubic-bezier(.2,.9,.2,1);border-radius:10px 0 0 10px;}
+  .result-bar-fill.A{background:var(--a);} .result-bar-fill.B{background:var(--b);}
+  .result-bar-fill.C{background:var(--c);} .result-bar-fill.D{background:var(--d);}
+  .result-pct{width:56px;text-align:right;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+
+  /* ---------- REFLECTION ---------- */
+  .reflect-q{font-size:clamp(22px,3.2vw,40px);font-weight:700;text-align:center;max-width:16ch;line-height:1.25;}
+  .theme-chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:30px;max-width:760px;}
+  .chip{padding:10px 20px;border-radius:100px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink-dim);background:var(--card);}
+  .insight-line{max-width:640px;text-align:center;color:var(--ink-dim);font-size:16px;margin-top:26px;line-height:1.55;}
+
+  /* ---------- PATTERN / FINAL ---------- */
+  .dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;max-width:960px;width:100%;margin-top:30px;}
+  .dim-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:left;}
+  .dim-card h4{margin:0 0 8px;font-size:16px;font-family:'Space Grotesk',sans-serif;}
+  .dim-card p{margin:0;font-size:13px;color:var(--ink-dim);line-height:1.4;}
+
+  .flow-row{display:flex;align-items:center;gap:14px;margin-top:36px;flex-wrap:wrap;justify-content:center;}
+  .flow-step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px;text-align:center;min-width:130px;}
+  .flow-step b{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;letter-spacing:.06em;}
+  .flow-step span{font-size:12px;color:var(--ink-dim);}
+  .flow-arrow{color:var(--ink-dim);font-size:20px;}
+
+  #finalScreen textarea{
+    width:100%;max-width:640px;background:#100E19;border:1px solid var(--line);border-radius:14px;color:var(--ink);
+    padding:16px;font-size:15px;font-family:'Inter',sans-serif;margin-top:14px;resize:none;
+  }
+
+  /* ---------- HOST CHROME ---------- */
+  .host-mode #app{padding-bottom:110px;}
+  .host-dock{
+    position:fixed;left:0;right:0;bottom:0;background:#100E19ee;backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);padding:14px 20px;display:flex;gap:10px;align-items:center;
+    flex-wrap:wrap;z-index:50;
+  }
+  .host-dock .spacer{flex:1;}
+  .host-dock .meta{font-size:12px;color:var(--ink-dim);margin-right:14px;}
+  .facnote{
+    margin-top:26px;max-width:600px;background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.35);
+    border-radius:12px;padding:14px 18px;font-size:13px;color:var(--yellow);text-align:left;display:none;
+  }
+  .facnote.show{display:block;}
+  .facnote b{letter-spacing:.1em;text-transform:uppercase;font-size:11px;display:block;margin-bottom:4px;}
+
+  .corner-btn{position:fixed;top:20px;right:20px;z-index:60;opacity:.55;}
+  .corner-btn:hover{opacity:1;}
+  .players-badge{position:fixed;top:20px;left:20px;z-index:60;font-size:13px;color:var(--ink-dim);background:var(--card);border:1px solid var(--line);padding:8px 16px;border-radius:100px;}
+
+  .link-box{margin-top:18px;font-size:13px;color:var(--ink-dim);word-break:break-all;max-width:420px;text-align:center;}
+  .qr-holder{margin-top:18px;background:#fff;padding:10px;border-radius:12px;}
+  .qr-holder img,.qr-holder canvas{display:block;width:150px;height:150px;}
+
+  ::-webkit-scrollbar{display:none;}
+  @media (max-width:720px){
+    .options-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   HOW WELL DO YOU ACTUALLY KNOW YOURSELF?
+   Single-file HTML game. Uses window.storage (shared) so
+   the facilitator's screen and every player's phone stay
+   in sync live.
+   ========================================================= */
+
+const SCENARIOS = [
+  {
+    id: 1,
+    title: "THE GROUP PROJECT",
+    situation: "Your group has an important presentation tomorrow. One member has barely contributed and the deadline is approaching.",
+    prompt: "What do you actually do?",
+    options: {
+      A: "Confront them directly and ask them to take responsibility.",
+      B: "Do their part yourself because it's faster.",
+      C: "Bring the issue to the group and figure out a solution together.",
+      D: "Avoid making it a bigger issue and hope they contribute before the deadline."
+    },
+    reflectQ: "What made that your first response?",
+    themes: ["Assertiveness","Responsibility","Conflict management","Collaboration","Avoidance","Control"],
+    insight: "Leadership isn't about choosing one option every time. It's about knowing which response you default to — and knowing when another response might work better."
+  },
+  {
+    id: 2,
+    title: "PUBLIC FEEDBACK",
+    situation: "A professor gives you unexpected criticism about something you worked hard on — in front of the class.",
+    prompt: "Your immediate response?",
+    options: {
+      A: "Explain why you think the criticism isn't completely fair.",
+      B: "Say nothing, but think about it for the rest of the day.",
+      C: "Ask what specifically you could improve.",
+      D: "Brush it off and move on."
+    },
+    reflectQ: "What bothers you more — being wrong, being criticised, or being criticised in front of others?",
+    themes: ["Ego","Self-doubt","Growth mindset","Image management"],
+    insight: "The way we respond to feedback often reveals more about our self-awareness than the feedback itself."
+  },
+  {
+    id: 3,
+    title: "SPEAK UP OR SIT BACK?",
+    situation: "You're in a group discussion. You have an idea, but nobody else has said anything similar yet.",
+    prompt: "What do you do?",
+    options: {
+      A: "Say it immediately.",
+      B: "Wait until someone else says something similar.",
+      C: "Keep it to yourself.",
+      D: "Test the idea with one person first."
+    },
+    reflectQ: "What usually decides whether you speak up — confidence, the people in the room, or how sure you are about the idea?",
+    themes: ["Confidence","Risk-taking","Social awareness","Need for validation","Initiative"],
+    insight: "Nobody speaks up every time. What matters is noticing what's actually stopping you when you don't."
+  },
+  {
+    id: 4,
+    title: "BOUNDARIES & RESPONSIBILITY",
+    situation: "You're already overloaded with your own work. A friend asks you to take on another responsibility.",
+    prompt: "What do you actually do?",
+    options: {
+      A: "Say yes immediately.",
+      B: "Say no.",
+      C: "Say yes and figure out the consequences later.",
+      D: "Ask for time to think before answering."
+    },
+    reflectQ: "Do you find it easier to take responsibility — or to say no when you need to?",
+    themes: ["Boundary-setting","Responsibility","People-pleasing","Prioritisation","Assertiveness"],
+    insight: "How you protect your own limits is as much a leadership signal as how you take on responsibility."
+  }
+];
+
+const FAC_NOTES = [
+  "Don't ask which answer is correct. Ask what made the answer feel automatic. Take 1-2 responses from the room and move on.",
+  "Keep this short. One question is enough: 'what bothered you more — the criticism, or being seen getting it?'",
+  "Ask the room to raise a hand for the option they'd never pick. That's often more revealing than the one they did.",
+  "This one tends to land hardest. Give it a few extra seconds of silence before moving on."
+];
+
+const OPT_LETTERS = ["A","B","C","D"];
+
+// ---------- storage helpers ----------
+async function sGet(key){
+  try{ const r = await window.storage.get(key, true); return r ? r.value : null; }
+  catch(e){ return null; }
+}
+async function sSet(key, value){
+  try{ await window.storage.set(key, value, true); }catch(e){ console.error(e); }
+}
+async function sList(prefix){
+  try{ const r = await window.storage.list(prefix, true); return r ? r.keys : []; }
+  catch(e){ return []; }
+}
+
+const STATE_KEY = "swk_session_state_v1";
+
+function defaultState(){
+  return {
+    phase: "lobby",       // lobby | scenario | countdown | locked | results | reflection | pattern | leadership | final
+    round: 0,             // index into SCENARIOS
+    countdownEnd: 0,
+    results: null,        // {A:n,B:n,C:n,D:n}
+    showFacNote: false,
+    updatedAt: Date.now()
+  };
+}
+
+let localState = defaultState();
+let role = null;          // 'host' | 'player'
+let playerId = null;
+let votedRound = -1;      // round index player has already voted in
+let selectedOpt = null;
+let pollTimer = null;
+let ringTimer = null;
+
+const app = document.getElementById('app');
+
+function screenHTML(id, innerHTML, extraClass=""){
+  return `<div class="screen ${extraClass}" id="${id}">${innerHTML}</div>`;
+}
+
+function render(){
+  buildStaticShell();
+  goTo('landing');
+}
+
+// ---------------- STATIC SHELL (built once) ----------------
+function buildStaticShell(){
+  app.innerHTML = `
+    ${screenHTML('landing', `
+      <div class="eyebrow">A LIVE BEHAVIOURAL GAME</div>
+      <h1 class="title glow-violet">HOW WELL DO YOU<br>ACTUALLY KNOW YOURSELF?</h1>
+      <div class="sub">10-second choices. No right answers. Just what you'd actually do — and what it might say about how you lead.</div>
+      <div class="role-row">
+        <div class="role-card" id="pickHost">
+          <div class="tag">Facilitator</div>
+          <h3>I'm running this</h3>
+          <p>Open this on the laptop connected to the projector. You control every round.</p>
+        </div>
+        <div class="role-card" id="pickPlayer">
+          <div class="tag">Player</div>
+          <h3>I'm playing</h3>
+          <p>Open this on your phone. Vote when the countdown starts.</p>
+        </div>
+      </div>
+    `)}
+
+    ${screenHTML('join', `
+      <div class="eyebrow">JOIN THE ROOM</div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:26px;">You're in.</h3>
+        <p style="color:var(--ink-dim);font-size:14px;line-height:1.5;">Keep this tab open. When the facilitator starts a round, it'll show up here automatically.</p>
+        <button class="btn" id="joinConfirm" style="margin-top:22px;">I'M READY</button>
+      </div>
+    `)}
+
+    ${screenHTML('lobbyPlayer', `
+      <div class="eyebrow"><span class="pulse-dot"></span>WAITING FOR THE FACILITATOR</div>
+      <h2 style="font-size:clamp(24px,4vw,40px);text-align:center;max-width:14ch;">Eyes up front.<br>It's about to start.</h2>
+    `)}
+
+    ${screenHTML('hostLobby', `
+      <div class="players-badge" id="playerCountBadge">0 joined</div>
+      <div class="eyebrow">FACILITATOR VIEW · LOBBY</div>
+      <h1 class="title glow-violet" style="font-size:clamp(30px,5vw,64px);text-align:center;">HOW WELL DO YOU<br>ACTUALLY KNOW YOURSELF?</h1>
+      <div class="sub" style="margin-bottom:10px;">Share this artifact's link (or QR) with the room. Everyone opens it on their phone and taps "I'm playing".</div>
+      <div class="link-box" id="shareLink"></div>
+      <div class="qr-holder" id="qrHolder"></div>
+      <button class="btn" id="startGameBtn" style="margin-top:30px;">START GAME</button>
+    `)}
+
+    ${screenHTML('scenarioScreen', `
+      <div class="kicker">
+        <div class="progress-pill" id="progressPill">ROUND 1 / 4</div>
+      </div>
+      <h2 class="scenario-title" id="scTitle"></h2>
+      <div class="situation-card" id="scSituation"></div>
+      <div class="timer-wrap" id="timerWrap">
+        <div class="timer-ring" id="timerRing">
+          <svg viewBox="0 0 120 120">
+            <circle class="track" cx="60" cy="60" r="52"></circle>
+            <circle class="fill" id="ringFill" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="timer-num" id="timerNum">10</div>
+        </div>
+        <div class="locked-flash" id="lockedFlash" style="display:none;">LOCKED.</div>
+      </div>
+      <div style="font-weight:700;letter-spacing:.05em;margin:6px 0 4px;" id="scPrompt"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="locked-in-badge" id="lockedBadge" style="display:none;">✓ LOCKED IN</div>
+      <div class="facnote" id="facNote1"></div>
+    `)}
+
+    ${screenHTML('resultsScreen', `
+      <div class="eyebrow">RESULTS ARE IN</div>
+      <h2 style="font-size:clamp(24px,3.6vw,42px);text-align:center;">Interesting.</h2>
+      <div class="results-wrap" id="resultsWrap"></div>
+      <div class="insight-line" style="margin-top:8px;">What does your choice say about you?</div>
+    `)}
+
+    ${screenHTML('reflectionScreen', `
+      <div class="eyebrow" id="reflectEyebrow">QUICK CHECK</div>
+      <div class="reflect-q" id="reflectQ"></div>
+      <div class="theme-chips" id="themeChips"></div>
+      <div class="insight-line" id="insightLine"></div>
+      <div class="facnote" id="facNote2"></div>
+    `)}
+
+    ${screenHTML('transitionScreen', `
+      <h2 style="font-size:clamp(28px,5vw,58px);text-align:center;max-width:16ch;line-height:1.2;" id="transText">WAIT.</h2>
+    `)}
+
+    ${screenHTML('patternScreen', `
+      <div class="eyebrow">THE PATTERN, NOT THE SCORE</div>
+      <h2 style="font-size:clamp(26px,4vw,48px);text-align:center;">CATCH YOUR PATTERN.</h2>
+      <div class="dims">
+        <div class="dim-card"><h4 class="accent-a">SPEAK UP</h4><p>How readily do I express my ideas?</p></div>
+        <div class="dim-card"><h4 class="accent-b">TAKE CHARGE</h4><p>How comfortable am I taking responsibility?</p></div>
+        <div class="dim-card"><h4 class="accent-c">HANDLE DISAGREEMENT</h4><p>Do I engage, avoid, accommodate, or control?</p></div>
+        <div class="dim-card"><h4 class="accent-d">RECEIVE FEEDBACK</h4><p>How open am I when I'm challenged?</p></div>
+        <div class="dim-card"><h4 style="color:var(--yellow)">SET BOUNDARIES</h4><p>Can I balance responsibility with my own limits?</p></div>
+      </div>
+      <div class="insight-line">These aren't scores. There's no "good" or "bad" combination — just your default, and what's worth noticing about it.</div>
+    `)}
+
+    ${screenHTML('leadershipScreen', `
+      <div class="eyebrow">FROM SELF-AWARENESS TO —</div>
+      <h1 class="title glow-violet" style="font-size:clamp(32px,6vw,72px);">LEADERSHIP STARTS HERE.</h1>
+      <div class="sub" style="max-width:44ch;">Before you lead a team, you lead your own behaviour.</div>
+      <div class="flow-row">
+        <div class="flow-step"><b class="accent-a">NOTICE</b><span>What do I automatically do?</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><b class="accent-b">UNDERSTAND</b><span>Why might I respond this way?</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><b class="accent-c">CHOOSE</b><span>Is this response useful here?</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><b class="accent-d">PRACTISE</b><span>What could I try differently?</span></div>
+      </div>
+      <div class="insight-line" style="margin-top:30px;">Leadership isn't something you suddenly become when you get a title. It starts with noticing how you show up when things get difficult.</div>
+    `)}
+
+    ${screenHTML('finalScreen', `
+      <div class="eyebrow">ONE THING YOU CAUGHT YOURSELF DOING TODAY</div>
+      <textarea rows="2" placeholder="I tend to __________ when __________."></textarea>
+      <textarea rows="2" placeholder="One behaviour I want to become more aware of is __________."></textarea>
+      <h2 style="font-size:clamp(24px,4vw,44px);text-align:center;margin-top:40px;max-width:16ch;">YOU DON'T NEED TO<br>CHANGE EVERYTHING.</h2>
+      <div style="font-size:clamp(18px,2.4vw,26px);color:var(--lime);font-weight:700;margin-top:10px;">JUST NOTICE ONE THING.</div>
+    `)}
+
+    <button class="btn ghost small corner-btn" id="restartCorner" style="display:none;">RESTART</button>
+    <div class="host-dock" id="hostDock" style="display:none;"></div>
+  `;
+
+  attachStaticHandlers();
+}
+
+function attachStaticHandlers(){
+  document.getElementById('pickHost').onclick = () => { role='host'; document.body.classList.add('host-mode'); enterHost(); };
+  document.getElementById('pickPlayer').onclick = () => { role='player'; goTo('join'); };
+  document.getElementById('joinConfirm').onclick = joinAsPlayer;
+  document.getElementById('startGameBtn').onclick = () => hostAction('startGame');
+  document.getElementById('restartCorner').onclick = () => { if(confirm('Restart the whole game for everyone?')) hostAction('resetGame'); };
+}
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+}
+
+// ---------------- PLAYER FLOW ----------------
+function joinAsPlayer(){
+  playerId = 'p_' + Math.random().toString(36).slice(2,10);
+  sSet('swk_player_'+playerId, String(Date.now()));
+  goTo('lobbyPlayer');
+  startPolling();
+}
+
+// ---------------- HOST FLOW ----------------
+async function enterHost(){
+  document.getElementById('hostDock').style.display='flex';
+  document.getElementById('restartCorner').style.display='inline-block';
+  buildShareInfo();
+  await loadState();
+  renderHostDock();
+  goTo(localState.phase === 'lobby' ? 'hostLobby' : screenForPhase(localState.phase));
+  applyStateToUI();
+  startPolling(true);
+  updatePlayerCount();
+  setInterval(updatePlayerCount, 4000);
+}
+
+function buildShareInfo(){
+  const url = window.location.href;
+  document.getElementById('shareLink').textContent = url;
+  const holder = document.getElementById('qrHolder');
+  // try to load a QR lib from cdnjs; fall back silently to link-only if offline
+  const script = document.createElement('script');
+  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  script.onload = () => { try{ new QRCode(holder, {text:url, width:150, height:150}); }catch(e){ holder.style.display='none'; } };
+  script.onerror = () => { holder.style.display='none'; };
+  document.head.appendChild(script);
+}
+
+async function updatePlayerCount(){
+  const keys = await sList('swk_player_');
+  const badge = document.getElementById('playerCountBadge');
+  if(badge) badge.textContent = keys.length + (keys.length===1 ? ' joined' : ' joined');
+}
+
+function screenForPhase(phase){
+  switch(phase){
+    case 'lobby': return 'lobbyPlayer';
+    case 'scenario':
+    case 'countdown':
+    case 'locked': return 'scenarioScreen';
+    case 'results': return 'resultsScreen';
+    case 'reflection': return 'reflectionScreen';
+    case 'transition': return 'transitionScreen';
+    case 'pattern': return 'patternScreen';
+    case 'leadership': return 'leadershipScreen';
+    case 'final': return 'finalScreen';
+    default: return 'lobbyPlayer';
+  }
+}
+
+// ---------------- STATE SYNC ----------------
+async function loadState(){
+  const raw = await sGet(STATE_KEY);
+  if(raw){ try{ localState = JSON.parse(raw); }catch(e){ localState = defaultState(); } }
+  else { localState = defaultState(); await sSet(STATE_KEY, JSON.stringify(localState)); }
+}
+
+async function saveState(){
+  localState.updatedAt = Date.now();
+  await sSet(STATE_KEY, JSON.stringify(localState));
+}
+
+function startPolling(isHost){
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async ()=>{
+    const raw = await sGet(STATE_KEY);
+    if(!raw) return;
+    let incoming;
+    try{ incoming = JSON.parse(raw); }catch(e){ return; }
+    if(incoming.updatedAt !== localState.updatedAt){
+      localState = incoming;
+      applyStateToUI();
+      if(isHost) renderHostDock();
+    }
+    tickCountdown();
+  }, 900);
+}
+
+// ---------------- APPLY STATE TO UI ----------------
+function applyStateToUI(){
+  const target = screenForPhase(localState.phase);
+  goTo(target);
+
+  if(target === 'scenarioScreen') renderScenario();
+  if(target === 'resultsScreen') renderResults();
+  if(target === 'reflectionScreen') renderReflection();
+  if(target === 'transitionScreen') renderTransition();
+}
+
+function renderScenario(){
+  const sc = SCENARIOS[localState.round];
+  document.getElementById('progressPill').textContent = `ROUND ${localState.round+1} / ${SCENARIOS.length}`;
+  document.getElementById('scTitle').textContent = sc.title;
+  document.getElementById('scSituation').textContent = sc.situation;
+  document.getElementById('scPrompt').textContent = sc.prompt;
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = OPT_LETTERS.map(l => `
+    <div class="opt" data-o="${l}">
+      <div class="letter">${l}</div>
+      <div>${sc.options[l]}</div>
+    </div>`).join('');
+
+  const isVotable = (localState.phase === 'countdown' || localState.phase === 'scenario') && role==='player';
+  const alreadyVoted = votedRound === localState.round;
+
+  grid.querySelectorAll('.opt').forEach(el=>{
+    el.classList.toggle('disabledopt', role!=='player' || !isVotable || alreadyVoted);
+    if(role !== 'player') el.classList.add('hostview');
+    if(alreadyVoted && el.dataset.o === selectedOpt) el.classList.add('selected');
+    el.onclick = () => {
+      if(role!=='player' || !isVotable || alreadyVoted) return;
+      castVote(el.dataset.o);
+    };
+  });
+
+  document.getElementById('lockedBadge').style.display = (alreadyVoted && role==='player') ? 'block' : 'none';
+
+  const facNote = document.getElementById('facNote1');
+  if(role==='host'){
+    facNote.classList.toggle('show', !!localState.showFacNote);
+    facNote.innerHTML = `<b>Facilitator note</b>${FAC_NOTES[localState.round] || ''}`;
+  } else {
+    facNote.classList.remove('show');
+  }
+
+  const lockedFlash = document.getElementById('lockedFlash');
+  const timerWrap = document.getElementById('timerWrap');
+  if(localState.phase === 'locked'){
+    lockedFlash.style.display = 'block';
+    document.getElementById('timerRing').style.display = 'none';
+  } else {
+    lockedFlash.style.display = 'none';
+    document.getElementById('timerRing').style.display = 'block';
+  }
+}
+
+async function castVote(letter){
+  selectedOpt = letter;
+  votedRound = localState.round;
+  await sSet(`swk_vote_${localState.round}_${letter}_${playerId}`, '1');
+  renderScenario();
+}
+
+function tickCountdown(){
+  if(localState.phase !== 'countdown') return;
+  const remainingMs = localState.countdownEnd - Date.now();
+  const ring = document.getElementById('ringFill');
+  const num = document.getElementById('timerNum');
+  const ringWrap = document.getElementById('timerRing');
+  if(!ring || !num) return;
+  const remaining = Math.max(0, remainingMs/1000);
+  const pct = Math.max(0, Math.min(1, remaining/10));
+  const circumference = 326.7;
+  ring.style.strokeDashoffset = circumference * (1-pct);
+  num.textContent = Math.ceil(remaining);
+  ringWrap.classList.toggle('timer-urgent', remaining <= 3);
+
+  if(remaining <= 0 && role === 'host'){
+    hostAction('lockNow');
+  }
+}
+
+async function renderResults(){
+  const wrap = document.getElementById('resultsWrap');
+  const res = localState.results || {A:0,B:0,C:0,D:0};
+  const total = Math.max(1, res.A+res.B+res.C+res.D);
+  wrap.innerHTML = OPT_LETTERS.map(l=>{
+    const pct = Math.round((res[l]/total)*100);
+    return `<div class="result-row">
+      <div class="result-letter accent-${l.toLowerCase()}">${l}</div>
+      <div class="result-bar-track"><div class="result-bar-fill ${l}" data-w="${pct}"></div></div>
+      <div class="result-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+  requestAnimationFrame(()=>{
+    wrap.querySelectorAll('.result-bar-fill').forEach(el=>{ el.style.width = el.dataset.w + '%'; });
+  });
+}
+
+function renderReflection(){
+  const sc = SCENARIOS[localState.round];
+  document.getElementById('reflectQ').textContent = sc.reflectQ;
+  document.getElementById('themeChips').innerHTML = sc.themes.map(t=>`<div class="chip">${t}</div>`).join('');
+  document.getElementById('insightLine').textContent = sc.insight;
+  const facNote = document.getElementById('facNote2');
+  if(role==='host'){
+    facNote.classList.toggle('show', !!localState.showFacNote);
+    facNote.innerHTML = `<b>Facilitator note</b>${FAC_NOTES[localState.round] || ''}`;
+  } else {
+    facNote.classList.remove('show');
+  }
+}
+
+function renderTransition(){
+  const lines = [
+    "WAIT.",
+    "You just made four decisions in under a minute each.",
+    "But the interesting part isn't what you chose.",
+    "IT'S THE PATTERN."
+  ];
+  document.getElementById('transText').textContent = lines[localState.transStep || 0];
+}
+
+// ---------------- HOST ACTIONS ----------------
+async function hostAction(action){
+  switch(action){
+    case 'startGame':
+      localState.phase = 'scenario'; localState.round = 0; localState.results=null;
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'startCountdown':
+      localState.phase = 'countdown';
+      localState.countdownEnd = Date.now() + 10000;
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'lockNow':
+      if(localState.phase === 'locked') return;
+      localState.phase = 'locked';
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'revealResults': {
+      const res = {};
+      for(const l of OPT_LETTERS){
+        const keys = await sList(`swk_vote_${localState.round}_${l}_`);
+        res[l] = keys.length;
+      }
+      localState.results = res;
+      localState.phase = 'results';
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    }
+    case 'goReflection':
+      localState.phase = 'reflection';
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'toggleFacNote':
+      localState.showFacNote = !localState.showFacNote;
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'nextRound':
+      if(localState.round < SCENARIOS.length - 1){
+        localState.round += 1;
+        localState.phase = 'scenario';
+        localState.results = null;
+        await saveState(); applyStateToUI(); renderHostDock();
+      } else {
+        localState.phase = 'transition'; localState.transStep = 0;
+        await saveState(); applyStateToUI(); renderHostDock();
+      }
+      return;
+    case 'transNext':
+      localState.transStep = (localState.transStep||0) + 1;
+      if(localState.transStep > 3){ localState.phase = 'pattern'; }
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'goLeadership':
+      localState.phase = 'leadership';
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'goFinal':
+      localState.phase = 'final';
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'prevRound':
+      if(localState.round > 0){ localState.round -=1; localState.phase='scenario'; localState.results=null; }
+      await saveState(); applyStateToUI(); renderHostDock(); return;
+    case 'resetGame':
+      localState = defaultState();
+      await saveState(); applyStateToUI(); renderHostDock();
+      goTo('hostLobby');
+      return;
+  }
+}
+
+function renderHostDock(){
+  const dock = document.getElementById('hostDock');
+  const p = localState.phase;
+  let controls = '';
+  const roundInfo = `<span class="meta">Round ${localState.round+1}/${SCENARIOS.length} · ${p.toUpperCase()}</span>`;
+
+  if(p === 'lobby'){
+    controls = `<button class="btn small" onclick="hostAction('startGame')">START GAME</button>`;
+  } else if(p === 'scenario'){
+    controls = `<button class="btn small" onclick="hostAction('startCountdown')">START 10s COUNTDOWN</button>
+                <button class="btn small ghost" onclick="hostAction('lockNow')">LOCK NOW</button>`;
+  } else if(p === 'countdown'){
+    controls = `<button class="btn small" onclick="hostAction('lockNow')">LOCK NOW</button>`;
+  } else if(p === 'locked'){
+    controls = `<button class="btn small" onclick="hostAction('revealResults')">REVEAL RESULTS</button>`;
+  } else if(p === 'results'){
+    controls = `<button class="btn small" onclick="hostAction('goReflection')">GO TO REFLECTION</button>`;
+  } else if(p === 'reflection'){
+    controls = `<button class="btn small ghost" onclick="hostAction('toggleFacNote')">TOGGLE NOTE</button>
+                <button class="btn small" onclick="hostAction('nextRound')">${localState.round < SCENARIOS.length-1 ? 'NEXT SCENARIO' : 'FINISH ROUNDS'}</button>`;
+  } else if(p === 'transition'){
+    controls = `<button class="btn small" onclick="hostAction('transNext')">NEXT</button>`;
+  } else if(p === 'pattern'){
+    controls = `<button class="btn small" onclick="hostAction('goLeadership')">CONTINUE</button>`;
+  } else if(p === 'leadership'){
+    controls = `<button class="btn small" onclick="hostAction('goFinal')">FINAL SCREEN</button>`;
+  } else if(p === 'final'){
+    controls = `<button class="btn small ghost" onclick="hostAction('resetGame')">RESTART GAME</button>`;
+  }
+
+  dock.innerHTML = `${roundInfo}
+    <button class="btn small ghost" onclick="hostAction('prevRound')" ${(p==='lobby'||p==='final')?'disabled':''}>◀ PREV</button>
+    ${controls}
+    <div class="spacer"></div>
+    <span class="meta" id="dockPlayerCount">— players</span>`;
+  updatePlayerCount();
+}
+
+// ---------------- KEYBOARD SHORTCUTS ----------------
+document.addEventListener('keydown', (e)=>{
+  if(role !== 'host') return;
+  if(e.code === 'Space'){ e.preventDefault();
+    const map = {lobby:'startGame',scenario:'startCountdown',countdown:'lockNow',locked:'revealResults',results:'goReflection',reflection:'nextRound',transition:'transNext',pattern:'goLeadership',leadership:'goFinal'};
+    const a = map[localState.phase]; if(a) hostAction(a);
+  }
+  if(e.key === 'f' || e.key === 'F'){
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    else document.exitFullscreen().catch(()=>{});
+  }
+  if(e.key === 'r' || e.key === 'R'){ applyStateToUI(); }
+});
+
+render();
+</script>
+</body>
+</html>
